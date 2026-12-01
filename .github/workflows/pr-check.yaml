@@ -35,12 +35,12 @@ jobs:
       - name: Render readme.qmd (no commit)
         env:
           PEPY_API_KEY: ${{ secrets.PEPY_API_KEY }}
-        run: quarto render readme.qmd --to gfm --output /tmp/README.preview.md
+        run: quarto render readme.qmd --to gfm --output-dir _pr_render --output README.preview.md
 
       - name: Render os_usage.qmd (no commit)
         env:
           PEPY_API_KEY: ${{ secrets.PEPY_API_KEY }}
-        run: quarto render os_usage.qmd --to html --output /tmp/os_usage.preview.html
+        run: quarto render os_usage.qmd --to html --output-dir _pr_render --output os_usage.preview.html
 
       - name: Validate snapshots produced during render
         run: Rscript scripts/validate_snapshots.R
