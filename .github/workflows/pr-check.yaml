@@ -30,7 +30,9 @@ jobs:
         uses: r-lib/actions/setup-renv@v2
 
       - name: Validate existing snapshots
-        run: Rscript scripts/validate_snapshots.R
+        run: |
+          Rscript scripts/validate_snapshots.R
+          Rscript scripts/test_snapshot_files.R
 
       - name: Render readme.qmd (no commit)
         env:

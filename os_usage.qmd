@@ -100,34 +100,12 @@ full_dl_snapshot %>%
     ".rds"
   ))
 
-# Prune older snapshots so data/ stays bounded. Keeps the N most-recently
-# modified rds files for this package (configurable via params$keep_snapshots).
-snapshot_pattern <- paste0("^", pkg_name, "_.*\\.rds$")
-all_pkg_snapshots <- list.files(
-  path = here::here("data"),
-  pattern = snapshot_pattern,
-  full.names = TRUE
-)
-if (length(all_pkg_snapshots) > params$keep_snapshots) {
-  to_remove <- all_pkg_snapshots %>%
-    .[order(file.mtime(.), decreasing = TRUE)] %>%
-    .[(params$keep_snapshots + 1L):length(.)]
-  file.remove(to_remove)
-}
+source(here::here("scripts", "snapshot_files.R"), local = TRUE)
+snapshot_files <- retain_package_snapshots(here::here("data"), pkg_name, params$keep_snapshots)
 
-# Read RDS back in. When the same date appears in multiple snapshots, prefer
-# the value from the most recently-written snapshot (filenames embed the
-# snapshot's end date). This way the mirror-double-count fix applied to new
-# snapshots takes precedence over older, inflated PyPI values.
-snapshot_files <-
-  list.files(
-    path = here::here("data"),
-    pattern = snapshot_pattern,
-    full.names = TRUE
-  )
-
+# Read oldest to newest so new, corrected PyPI values override older values.
 full_dl <-
-  snapshot_files[order(file.mtime(snapshot_files))] %>%
+  snapshot_files %>%
   purrr::imap(function(path, i) {
     read_rds(path) %>% mutate(.snapshot_rank = i)
   }) %>%
