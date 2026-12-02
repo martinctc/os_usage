@@ -49,6 +49,9 @@ jobs:
         run: |
           quarto render os_usage.qmd --to html --output os_usage.html
 
+      - name: Validate snapshots produced during render
+        run: Rscript scripts/validate_snapshots.R
+
       - name: Commit changes
         run: |
           git config --global user.name "github-actions[bot]"
